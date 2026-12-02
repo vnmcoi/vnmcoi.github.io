@@ -1339,3 +1339,5 @@ n=4k+2,\qquad k\ge0.
 $$
 
 e. Giải thích vì sao không cần tính giá trị thực tế của bất kỳ lũy thừa lớn nào để chứng minh kết quả ở câu d.
+
+---
