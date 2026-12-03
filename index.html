@@ -148,7 +148,28 @@
         const contentViewer = document.getElementById('content-viewer');
         const title = document.getElementById('dir-title');
 
+        // Parse hash thành { path, isFile }.
+        // Format: #documents/integer.md (file) hoặc #documents/ (thư mục)
+        // Hash rỗng hoặc chỉ có '#' → trang root.
+        function parseHash() {
+            const hash = window.location.hash.slice(1); // bỏ ký tự '#'
+            if (!hash) return { path: '', isFile: false };
+            // Thư mục kết thúc bằng '/', file thì không
+            const isFile = !hash.endsWith('/');
+            const path = isFile ? hash : hash.slice(0, -1);
+            return { path, isFile };
+        }
+
         async function loadPath(path = '', isFile = false) {
+            // Cập nhật hash để URL phản ánh vị trí hiện tại.
+            // Thư mục thêm '/' ở cuối để phân biệt với file.
+            const newHash = path === '' ? '' : (isFile ? path : path + '/');
+            if (window.location.hash.slice(1) !== newHash) {
+                window.location.hash = newHash;
+                // hashchange sẽ tự trigger loadPath lại, không cần render ở đây.
+                return;
+            }
+
             title.innerText = isFile ? `Viewing: /${path}` : `Index of /${path}`;
             if (isFile) {
                 await renderFile(path);
@@ -337,7 +358,23 @@
             }
         }
 
-        window.onload = () => loadPath('');
+        // Khi hash thay đổi (back/forward button hoặc loadPath set hash),
+        // đọc lại hash và render đúng trang.
+        window.onhashchange = () => {
+            const { path, isFile } = parseHash();
+            // Gọi thẳng render, không qua loadPath để tránh vòng lặp set hash.
+            title.innerText = isFile ? `Viewing: /${path}` : `Index of /${path}`;
+            if (isFile) renderFile(path);
+            else renderDirectory(path);
+        };
+
+        // Lần đầu vào trang: đọc hash nếu có, không thì load root.
+        window.onload = () => {
+            const { path, isFile } = parseHash();
+            title.innerText = isFile ? `Viewing: /${path}` : `Index of /${path}`;
+            if (isFile) renderFile(path);
+            else renderDirectory(path);
+        };
     </script>
 </body>
 
