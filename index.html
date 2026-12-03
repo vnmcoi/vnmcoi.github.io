@@ -229,34 +229,54 @@
         }
 
         // Chuyển các liên kết Markdown nội bộ thành thao tác mở file trong trình đọc.
+        // Xử lý 3 dạng link:
+        //   1. Relative:  ../editorials/abc.md
+        //   2. Absolute trỏ về site:  https://vnmcoi.github.io/editorials/abc.md
+        //   3. Absolute trỏ về raw:   https://raw.githubusercontent.com/.../abc.md
+        // Tất cả đều được resolve thành targetPath rồi gọi loadPath → fetch Raw GitHub.
         function bindInternalMarkdownLinks(article, currentPath) {
+            // rawBase dùng để resolve relative link (dạng 1 và 3)
             const rawBase = `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/${currentPath}`;
-            const repositoryPrefix = `/${USERNAME}/${REPO}/${BRANCH}/`;
+            const rawPrefix = `/${USERNAME}/${REPO}/${BRANCH}/`;
+
+            // Prefix của site được host (dạng 2)
+            const siteOrigin = `https://${USERNAME}.github.io`;
 
             article.querySelectorAll('a[href]').forEach(link => {
                 const href = link.getAttribute('href');
-                if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return;
+                if (!href || /^(?:mailto:|tel:|#)/i.test(href)) return;
+
+                let targetPath = null;
 
                 try {
                     const resolvedUrl = new URL(href, rawBase);
-                    if (
-                        resolvedUrl.origin !== 'https://raw.githubusercontent.com' ||
-                        !resolvedUrl.pathname.startsWith(repositoryPrefix)
-                    ) return;
 
-                    const targetPath = decodeURIComponent(
-                        resolvedUrl.pathname.slice(repositoryPrefix.length)
-                    );
-                    if (!targetPath.toLowerCase().endsWith('.md')) return;
+                    if (resolvedUrl.origin === siteOrigin) {
+                        // Dạng 2: https://vnmcoi.github.io/editorials/abc.md
+                        // Pathname bắt đầu bằng '/', bỏ ký tự đó đi là ra path trong repo.
+                        targetPath = decodeURIComponent(resolvedUrl.pathname.slice(1));
 
-                    link.href = '#';
-                    link.onclick = (event) => {
-                        event.preventDefault();
-                        loadPath(targetPath, true);
-                    };
+                    } else if (
+                        resolvedUrl.origin === 'https://raw.githubusercontent.com' &&
+                        resolvedUrl.pathname.startsWith(rawPrefix)
+                    ) {
+                        // Dạng 1 (relative) và dạng 3 (raw tuyệt đối)
+                        targetPath = decodeURIComponent(
+                            resolvedUrl.pathname.slice(rawPrefix.length)
+                        );
+                    }
                 } catch (error) {
                     console.warn('Cannot resolve Markdown link:', href, error);
+                    return;
                 }
+
+                if (!targetPath || !targetPath.toLowerCase().endsWith('.md')) return;
+
+                link.href = '#';
+                link.onclick = (event) => {
+                    event.preventDefault();
+                    loadPath(targetPath, true);
+                };
             });
         }
 
