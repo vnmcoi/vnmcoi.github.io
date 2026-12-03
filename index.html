@@ -329,234 +329,284 @@
         const ROADMAP = 'documents.md';
         const DOCUMENTS_DIR = 'documents';
 
-        const API_URL =
+
+        <script>
+    // Repository configuration
+
+            const USERNAME = 'vnmcoi';
+            const REPO = 'vnmcoi.github.io';
+            const BRANCH = 'main';
+
+            const ROADMAP = 'documents.md';
+
+            const DOCUMENT_ROOTS = [
+            {
+                name: 'Documents',
+            path: 'documents'
+        },
+            {
+                name: 'Editorials',
+            path: 'editorials'
+        }
+            ];
+
+            const API_URL =
             `https://api.github.com/repos/${USERNAME}/${REPO}/contents`;
 
-        const RAW_URL =
+            const RAW_URL =
             `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}`;
 
-        const navigation = document.getElementById('navigation');
-        const contentViewer = document.getElementById('content-viewer');
-        const breadcrumb = document.getElementById('breadcrumb');
+            const navigation = document.getElementById('navigation');
+            const contentViewer = document.getElementById('content-viewer');
+            const breadcrumb = document.getElementById('breadcrumb');
 
 
-        // Load Markdown files
+            // ==========================================
+            // 1. LOAD DOCUMENT
+            // ==========================================
 
-        async function loadDocument(path) {
+            async function loadDocument(path) {
 
-            contentViewer.innerHTML =
+                contentViewer.innerHTML =
                 '<div class="status">Loading document...</div>';
 
             breadcrumb.innerText =
-                'DOCUMENTATION / ' + path.toUpperCase();
+            'DOCUMENTATION / ' + path.toUpperCase();
 
             try {
 
-                const response = await fetch(`${RAW_URL}/${path}`);
+            const response = await fetch(`${RAW_URL}/${path}`);
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
 
-                const markdown = await response.text();
+            const markdown = await response.text();
 
-                contentViewer.innerHTML = marked.parse(markdown);
+            contentViewer.innerHTML = marked.parse(markdown);
 
-                // Render mathematical expressions
+            // Render MathJax
 
-                if (window.MathJax && window.MathJax.typesetPromise) {
-                    await window.MathJax.typesetPromise([
-                        contentViewer
-                    ]);
-                }
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                await window.MathJax.typesetPromise([
+                    contentViewer
+                ]);
+            }
 
-                // Update active navigation item
+            // Update active navigation
 
-                document.querySelectorAll('.nav-link').forEach(link => {
-                    link.classList.toggle(
-                        'active',
-                        link.dataset.path === path
-                    );
-                });
+            document.querySelectorAll('.nav-link').forEach(link => {
 
-                // Update browser history
-
-                history.replaceState(
-                    { path },
-                    '',
-                    `#${encodeURIComponent(path)}`
+                link.classList.toggle(
+                    'active',
+                    link.dataset.path === path
                 );
+
+            });
+
+            // Update URL
+
+            history.replaceState(
+            {path},
+            '',
+            `#${encodeURIComponent(path)}`
+            );
+
+        } catch (error) {
+
+                contentViewer.innerHTML = `
+                <p style="color:red">
+                    Unable to load document: ${error.message}
+                </p>
+            `;
+
+        }
+    }
+
+
+            // ==========================================
+            // 2. RECURSIVELY SCAN MARKDOWN FILES
+            // ==========================================
+
+            async function scanMarkdownFiles(path) {
+
+        const response = await fetch(`${API_URL}/${path}`);
+
+            if (!response.ok) {
+            throw new Error(
+            `Cannot access ${path}: HTTP ${response.status}`
+            );
+        }
+
+        const items = await response.json();
+
+        let files = [];
+
+        for (const item of items) {
+
+            // Markdown file
+
+            if (
+                item.type === 'file' &&
+                item.name.toLowerCase().endsWith('.md')
+            ) {
+                files.push(item);
+            }
+
+            // Recursively scan subdirectories
+
+            if (
+                item.type === 'dir' &&
+                !item.name.startsWith('.')
+            ) {
+                const nestedFiles =
+                    await scanMarkdownFiles(item.path);
+
+                files.push(...nestedFiles);
+            }
+
+        }
+
+        return files;
+    }
+
+
+    // ==========================================
+    // 3. CREATE NAVIGATION LINK
+    // ==========================================
+
+    function createNavLink(item, rootPath) {
+
+        const link = document.createElement('a');
+
+        link.className = 'nav-link';
+
+        link.innerText = item.path
+            .slice(rootPath.length + 1)
+            .replace(/\.md$/i, '');
+
+        link.dataset.path = item.path;
+
+        link.onclick = () => {
+            loadDocument(item.path);
+        };
+
+        navigation.appendChild(link);
+    }
+
+
+    // ==========================================
+    // 4. LOAD NAVIGATION
+    // ==========================================
+
+    async function loadNavigation() {
+
+        navigation.innerHTML = '';
+
+        // Main roadmap
+
+        const roadmapLink = document.createElement('a');
+
+        roadmapLink.className = 'nav-link';
+        roadmapLink.innerText = 'Overview / Roadmap';
+        roadmapLink.dataset.path = ROADMAP;
+
+        roadmapLink.onclick = () => {
+            loadDocument(ROADMAP);
+        };
+
+        navigation.appendChild(roadmapLink);
+
+
+        // Scan Documents and Editorials
+
+        for (const root of DOCUMENT_ROOTS) {
+
+            const heading = document.createElement('div');
+
+            heading.className = 'sidebar-title';
+            heading.innerText = root.name;
+
+            navigation.appendChild(heading);
+
+            try {
+
+                const files = await scanMarkdownFiles(root.path);
+
+                files.sort((a, b) =>
+                    a.path.localeCompare(b.path)
+                );
+
+                if (files.length === 0) {
+
+                    const empty = document.createElement('div');
+
+                    empty.className = 'status';
+                    empty.innerText = 'No documents found.';
+
+                    navigation.appendChild(empty);
+
+                    continue;
+                }
+
+                files.forEach(item => {
+                    createNavLink(item, root.path);
+                });
 
             } catch (error) {
 
-                contentViewer.innerHTML = `
-                    <p style="color:red">
-                        Unable to load document: ${error.message}
-                    </p>
-                `;
+                const message = document.createElement('div');
+
+                message.className = 'status';
+                message.innerText = error.message;
+
+                navigation.appendChild(message);
 
             }
         }
+    }
 
 
-        // Load document navigation
+    // ==========================================
+    // 5. INITIALIZE APPLICATION
+    // ==========================================
 
-        async function loadNavigation() {
+    async function init() {
 
+        await loadNavigation();
 
-            // Repository directories
-            const DOCUMENT_ROOTS = [
-                {
-                    name: 'Documents',
-                    path: 'documents'
-                },
-                {
-                    name: 'Editorials',
-                    path: 'editorials'
-                }
-            ];
+        const requestedPath = location.hash
+            ? decodeURIComponent(location.hash.slice(1))
+            : ROADMAP;
 
-            // Recursively scan Markdown files
-            async function scanMarkdownFiles(path) {
+        await loadDocument(requestedPath);
 
-                const response = await fetch(`${API_URL}/${path}`);
-
-                if (!response.ok) {
-                    throw new Error(`Cannot access ${path}: HTTP ${response.status}`);
-                }
-
-                const items = await response.json();
-
-                let files = [];
-
-                for (const item of items) {
-
-                    if (item.type === 'file' && item.name.endsWith('.md')) {
-                        files.push(item);
-                    }
-
-                    if (item.type === 'dir' && !item.name.startsWith('.')) {
-                        const nestedFiles = await scanMarkdownFiles(item.path);
-                        files.push(...nestedFiles);
-                    }
-                }
-
-                return files;
-            }
+    }
 
 
-            // Create navigation link
-            function createNavLink(item) {
+    // ==========================================
+    // 6. BROWSER HISTORY
+    // ==========================================
 
-                const link = document.createElement('a');
+    window.addEventListener('hashchange', () => {
 
-                link.className = 'nav-link';
-                link.innerText = item.path
-                    .split('/')
-                    .slice(1)
-                    .join('/')
-                    .replace(/\.md$/i, '');
+        const path = decodeURIComponent(
+            location.hash.slice(1)
+        );
 
-                link.dataset.path = item.path;
-
-                link.onclick = () => loadDocument(item.path);
-
-                navigation.appendChild(link);
-            }
-
-
-            // Load complete navigation
-            async function loadNavigation() {
-
-                navigation.innerHTML = '';
-
-                // Main roadmap
-                const roadmapLink = document.createElement('a');
-
-                roadmapLink.className = 'nav-link';
-                roadmapLink.innerText = 'Overview / Roadmap';
-                roadmapLink.dataset.path = ROADMAP;
-
-                roadmapLink.onclick = () => loadDocument(ROADMAP);
-
-                navigation.appendChild(roadmapLink);
-
-                for (const root of DOCUMENT_ROOTS) {
-
-                    const heading = document.createElement('div');
-
-                    heading.className = 'sidebar-title';
-                    heading.innerText = root.name;
-
-                    navigation.appendChild(heading);
-
-                    try {
-
-                        const files = await scanMarkdownFiles(root.path);
-
-                        files.sort((a, b) =>
-                            a.path.localeCompare(b.path)
-                        );
-
-                        if (files.length === 0) {
-                            const empty = document.createElement('div');
-                            empty.className = 'status';
-                            empty.innerText = 'No documents found.';
-                            navigation.appendChild(empty);
-                        }
-
-                        files.forEach(createNavLink);
-
-                    } catch (error) {
-
-                        const message = document.createElement('div');
-
-                        message.className = 'status';
-                        message.innerText = error.message;
-
-                        navigation.appendChild(message);
-                    }
-                }
-            }
-
+        if (path) {
+            loadDocument(path);
         }
 
-
-        // Initialize application
-
-        async function init() {
-
-            await loadNavigation();
-
-            const requestedPath = decodeURIComponent(
-                location.hash.slice(1)
-            );
-
-            const initialPath = requestedPath || ROADMAP;
-
-            await loadDocument(initialPath);
-
-        }
+    });
 
 
-        // Browser navigation
+    // Start application
 
-        window.addEventListener('hashchange', () => {
-
-            const path = decodeURIComponent(
-                location.hash.slice(1)
-            );
-
-            if (path) {
-                loadDocument(path);
-            }
-
-        });
-
-
-        window.onload = init;
+    window.onload = init;
 
     </script>
+
 
 </body>
 
