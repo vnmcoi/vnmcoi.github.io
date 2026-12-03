@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,6 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
         rel="stylesheet">
@@ -28,17 +27,16 @@
         };
     </script>
 
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
             --background: #ffffff;
             --foreground: #171717;
             --secondary: #666666;
-            --border: #e5e5e5;
-            --surface: #f8f8f8;
-            --accent: #2563eb;
+            --border: #dddddd;
+            --surface: #f5f5f5;
+            --accent: #0000ee;
         }
 
         * {
@@ -46,10 +44,25 @@
         }
 
         body {
-            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
             background: var(--background);
             color: var(--foreground);
-            font-family: 'Inter', sans-serif;
+            padding: 20px;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+
+        h1#page-title {
+            font-size: 1.6em;
+            margin: 0 0 10px;
+            font-weight: normal;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #ccc;
+            margin: 10px 0;
         }
 
         a {
@@ -61,179 +74,70 @@
             text-decoration: underline;
         }
 
-        /* Header */
-
-        header {
-            border-bottom: 1px solid var(--border);
-            padding: 20px 5%;
-        }
-
-        .header-inner {
-            max-width: 1400px;
-            margin: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .header-label {
-            color: var(--secondary);
-            font-size: 13px;
-        }
-
-        /* Main layout */
-
-        .layout {
-            max-width: 1400px;
-            margin: auto;
-            padding: 40px 5%;
-            display: grid;
-            grid-template-columns: 250px minmax(0, 1fr);
-            gap: 60px;
-        }
-
-        /* Sidebar */
-
-        aside {
-            position: sticky;
-            top: 30px;
-            align-self: start;
-        }
-
-        .sidebar-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--secondary);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 18px;
-        }
-
-        .nav-link {
-            display: block;
-            padding: 9px 12px;
-            margin-bottom: 4px;
-            border-radius: 5px;
-            color: var(--foreground);
-            font-size: 13px;
-            cursor: pointer;
-            overflow-wrap: anywhere;
-        }
-
-        .nav-link:hover {
-            background: var(--surface);
-            text-decoration: none;
-        }
-
-        .nav-link.active {
-            background: #eff6ff;
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        /* Main content */
-
-        main {
-            min-width: 0;
-            max-width: 900px;
-        }
-
-        .breadcrumb {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: var(--secondary);
-            margin-bottom: 25px;
-        }
-
         #content-viewer {
-            line-height: 1.8;
-            font-size: 15px;
+            display: none;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding-top: 5px;
             overflow-wrap: anywhere;
         }
 
         #content-viewer h1,
         #content-viewer h2,
-        #content-viewer h3 {
+        #content-viewer h3,
+        #content-viewer h4 {
             line-height: 1.4;
-            margin-top: 35px;
-            margin-bottom: 15px;
-        }
-
-        #content-viewer h1 {
-            font-size: 2em;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 15px;
-        }
-
-        #content-viewer h2 {
-            font-size: 1.5em;
-        }
-
-        #content-viewer h3 {
-            font-size: 1.2em;
         }
 
         #content-viewer img,
         #content-viewer video {
             display: block;
+            margin: 25px auto;
             max-width: 100%;
             height: auto;
-            margin: 25px auto;
         }
 
         #content-viewer iframe {
             display: block;
+            margin: 30px auto;
             width: 100%;
             max-width: 800px;
-            aspect-ratio: 16 / 9;
             height: auto;
-            margin: 30px auto;
+            aspect-ratio: 16 / 9;
             border: 0;
+        }
+
+        #content-viewer pre,
+        #content-viewer code {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
         }
 
         #content-viewer pre {
             background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 16px;
+            padding: 12px;
             overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 4px;
         }
 
-        #content-viewer code {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9em;
-        }
-
-        #content-viewer :not(pre)>code {
+        #content-viewer :not(pre) > code {
             background: var(--surface);
-            padding: 3px 5px;
+            padding: 2px 4px;
             border-radius: 3px;
         }
 
-        #content-viewer blockquote {
-            border-left: 3px solid var(--accent);
-            padding-left: 18px;
-            margin-left: 0;
-            color: var(--secondary);
-        }
-
         #content-viewer table {
-            border-collapse: collapse;
-            width: 100%;
             display: block;
+            width: 100%;
             overflow-x: auto;
+            border-collapse: collapse;
         }
 
         #content-viewer th,
         #content-viewer td {
             border: 1px solid var(--border);
-            padding: 10px 14px;
+            padding: 8px 12px;
             text-align: left;
         }
 
@@ -241,40 +145,56 @@
             background: var(--surface);
         }
 
-        /* Status */
+        #content-viewer blockquote {
+            border-left: 3px solid #ccc;
+            margin-left: 0;
+            padding-left: 16px;
+            color: var(--secondary);
+        }
+
+        #list-container {
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        #list-container .directory-heading {
+            display: block;
+            margin: 24px 0 8px;
+            color: #555;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        #list-container .directory-link {
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        .back-link {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
+            font-size: 16px;
+            margin-bottom: 20px;
+            display: block;
+        }
 
         .status {
             color: var(--secondary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            padding: 15px 0;
+            font-size: 13px;
         }
 
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 25px 5%;
-            text-align: center;
-            color: var(--secondary);
-            font-size: 12px;
+        .error {
+            color: #c00;
         }
-
-        /* Mobile */
 
         @media (max-width: 768px) {
-            .layout {
-                grid-template-columns: 1fr;
-                gap: 30px;
-                padding: 25px 5%;
-            }
-
-            aside {
-                position: static;
-                border-bottom: 1px solid var(--border);
-                padding-bottom: 20px;
-            }
-
-            .header-label {
-                display: none;
+            body {
+                max-width: 95%;
+                padding: 15px 10px;
             }
 
             #content-viewer {
@@ -286,328 +206,404 @@
 
 <body>
 
-    <header>
-        <div class="header-inner">
-            <div class="brand">VNMCOI / DOCUMENTATION</div>
-            <div class="header-label">Knowledge Repository</div>
-        </div>
-    </header>
+    <h1 id="page-title">VNMCOI / Documentation</h1>
+    <hr>
 
-    <div class="layout">
+    <div id="content-viewer"></div>
 
-        <aside>
-            <div class="sidebar-title">Documentation</div>
+    <pre id="list-container"><span class="status">Loading...</span></pre>
 
-            <nav id="navigation">
-                <div class="status">Loading navigation...</div>
-            </nav>
-        </aside>
-
-        <main>
-            <div class="breadcrumb" id="breadcrumb">
-                DOCUMENTATION / ROADMAP
-            </div>
-
-            <div id="content-viewer">
-                <div class="status">Loading documentation...</div>
-            </div>
-        </main>
-
-    </div>
-
-    <footer>
-        VNMCOI Documentation Repository
-    </footer>
+    <hr>
 
     <script>
-        // Repository configuration
+        // ==========================================
+        // REPOSITORY CONFIGURATION
+        // ==========================================
 
         const USERNAME = 'vnmcoi';
         const REPO = 'vnmcoi.github.io';
         const BRANCH = 'main';
 
         const ROADMAP = 'documents.md';
-        const DOCUMENTS_DIR = 'documents';
 
-
-        <script>
-    // Repository configuration
-
-            const USERNAME = 'vnmcoi';
-            const REPO = 'vnmcoi.github.io';
-            const BRANCH = 'main';
-
-            const ROADMAP = 'documents.md';
-
-            const DOCUMENT_ROOTS = [
+        const ROOT_DIRECTORIES = [
             {
                 name: 'Documents',
-            path: 'documents'
-        },
+                path: 'documents'
+            },
             {
                 name: 'Editorials',
-            path: 'editorials'
-        }
-            ];
+                path: 'editorials'
+            }
+        ];
 
-            const API_URL =
+        const API_URL =
             `https://api.github.com/repos/${USERNAME}/${REPO}/contents`;
 
-            const RAW_URL =
+        const RAW_URL =
             `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}`;
 
-            const navigation = document.getElementById('navigation');
-            const contentViewer = document.getElementById('content-viewer');
-            const breadcrumb = document.getElementById('breadcrumb');
+        const title = document.getElementById('page-title');
+        const container = document.getElementById('list-container');
+        const contentViewer = document.getElementById('content-viewer');
 
 
-            // ==========================================
-            // 1. LOAD DOCUMENT
-            // ==========================================
+        // ==========================================
+        // GENERAL HELPERS
+        // ==========================================
 
-            async function loadDocument(path) {
+        function showError(target, message) {
+            target.innerHTML = '';
 
-                contentViewer.innerHTML =
-                '<div class="status">Loading document...</div>';
+            const error = document.createElement('span');
+            error.className = 'error';
+            error.textContent = `Error: ${message}`;
 
-            breadcrumb.innerText =
-            'DOCUMENTATION / ' + path.toUpperCase();
+            target.appendChild(error);
+        }
 
-            try {
+        function setHash(path) {
+            const nextUrl = path
+                ? `#${encodeURIComponent(path)}`
+                : location.pathname;
 
-            const response = await fetch(`${RAW_URL}/${path}`);
+            history.pushState({ path }, '', nextUrl);
+        }
 
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+        function getPathFromHash() {
+            if (!location.hash || location.hash === '#') {
+                return '';
             }
 
-            const markdown = await response.text();
+            try {
+                return decodeURIComponent(location.hash.slice(1));
+            } catch {
+                return location.hash.slice(1);
+            }
+        }
 
-            contentViewer.innerHTML = marked.parse(markdown);
+        function showDirectoryView() {
+            contentViewer.style.display = 'none';
+            container.style.display = 'block';
+        }
 
-            // Render MathJax
+        function showContentView() {
+            container.style.display = 'none';
+            contentViewer.style.display = 'block';
+        }
 
-            if (window.MathJax && window.MathJax.typesetPromise) {
-                await window.MathJax.typesetPromise([
-                    contentViewer
+
+        // ==========================================
+        // HOME: LOAD ROADMAP AND ROOT DIRECTORY LINKS
+        // ==========================================
+
+        async function renderHome(updateUrl = false) {
+            title.innerText = 'VNMCOI / Documentation';
+
+            showContentView();
+            contentViewer.innerHTML =
+                '<p class="status">Loading roadmap...</p>';
+
+            container.style.display = 'block';
+            container.innerHTML =
+                '<span class="status">Loading repository directories...</span>';
+
+            try {
+                // Only fetch documents.md and root-level metadata.
+                // No files or subdirectories inside editorials/documents are scanned here.
+
+                const [roadmapResponse, rootResponse] = await Promise.all([
+                    fetch(`${RAW_URL}/${ROADMAP}`),
+                    fetch(API_URL)
                 ]);
-            }
 
-            // Update active navigation
-
-            document.querySelectorAll('.nav-link').forEach(link => {
-
-                link.classList.toggle(
-                    'active',
-                    link.dataset.path === path
-                );
-
-            });
-
-            // Update URL
-
-            history.replaceState(
-            {path},
-            '',
-            `#${encodeURIComponent(path)}`
-            );
-
-        } catch (error) {
-
-                contentViewer.innerHTML = `
-                <p style="color:red">
-                    Unable to load document: ${error.message}
-                </p>
-            `;
-
-        }
-    }
-
-
-            // ==========================================
-            // 2. RECURSIVELY SCAN MARKDOWN FILES
-            // ==========================================
-
-            async function scanMarkdownFiles(path) {
-
-        const response = await fetch(`${API_URL}/${path}`);
-
-            if (!response.ok) {
-            throw new Error(
-            `Cannot access ${path}: HTTP ${response.status}`
-            );
-        }
-
-        const items = await response.json();
-
-        let files = [];
-
-        for (const item of items) {
-
-            // Markdown file
-
-            if (
-                item.type === 'file' &&
-                item.name.toLowerCase().endsWith('.md')
-            ) {
-                files.push(item);
-            }
-
-            // Recursively scan subdirectories
-
-            if (
-                item.type === 'dir' &&
-                !item.name.startsWith('.')
-            ) {
-                const nestedFiles =
-                    await scanMarkdownFiles(item.path);
-
-                files.push(...nestedFiles);
-            }
-
-        }
-
-        return files;
-    }
-
-
-    // ==========================================
-    // 3. CREATE NAVIGATION LINK
-    // ==========================================
-
-    function createNavLink(item, rootPath) {
-
-        const link = document.createElement('a');
-
-        link.className = 'nav-link';
-
-        link.innerText = item.path
-            .slice(rootPath.length + 1)
-            .replace(/\.md$/i, '');
-
-        link.dataset.path = item.path;
-
-        link.onclick = () => {
-            loadDocument(item.path);
-        };
-
-        navigation.appendChild(link);
-    }
-
-
-    // ==========================================
-    // 4. LOAD NAVIGATION
-    // ==========================================
-
-    async function loadNavigation() {
-
-        navigation.innerHTML = '';
-
-        // Main roadmap
-
-        const roadmapLink = document.createElement('a');
-
-        roadmapLink.className = 'nav-link';
-        roadmapLink.innerText = 'Overview / Roadmap';
-        roadmapLink.dataset.path = ROADMAP;
-
-        roadmapLink.onclick = () => {
-            loadDocument(ROADMAP);
-        };
-
-        navigation.appendChild(roadmapLink);
-
-
-        // Scan Documents and Editorials
-
-        for (const root of DOCUMENT_ROOTS) {
-
-            const heading = document.createElement('div');
-
-            heading.className = 'sidebar-title';
-            heading.innerText = root.name;
-
-            navigation.appendChild(heading);
-
-            try {
-
-                const files = await scanMarkdownFiles(root.path);
-
-                files.sort((a, b) =>
-                    a.path.localeCompare(b.path)
-                );
-
-                if (files.length === 0) {
-
-                    const empty = document.createElement('div');
-
-                    empty.className = 'status';
-                    empty.innerText = 'No documents found.';
-
-                    navigation.appendChild(empty);
-
-                    continue;
+                if (!roadmapResponse.ok) {
+                    throw new Error(`Cannot load ${ROADMAP}: HTTP ${roadmapResponse.status}`);
                 }
 
-                files.forEach(item => {
-                    createNavLink(item, root.path);
+                if (!rootResponse.ok) {
+                    throw new Error(`Cannot load repository root: HTTP ${rootResponse.status}`);
+                }
+
+                const [markdown, rootItems] = await Promise.all([
+                    roadmapResponse.text(),
+                    rootResponse.json()
+                ]);
+
+                contentViewer.innerHTML = marked.parse(markdown);
+
+                // Typeset MathJax after the Markdown has been inserted.
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    try {
+                        await window.MathJax.typesetPromise([contentViewer]);
+                    } catch (mathError) {
+                        console.warn('MathJax rendering failed:', mathError);
+                    }
+                }
+
+                // Show only the two requested root directories.
+                // GitHub returns root metadata; this does not fetch their contents.
+                const availableDirectories = rootItems.filter(item =>
+                    item.type === 'dir' &&
+                    ROOT_DIRECTORIES.some(dir => dir.path === item.name)
+                );
+
+                container.innerHTML = '';
+
+                const heading = document.createElement('span');
+                heading.className = 'directory-heading';
+                heading.textContent = 'Repository Directories';
+                container.appendChild(heading);
+
+                ROOT_DIRECTORIES.forEach(directory => {
+                    const exists = availableDirectories.some(
+                        item => item.name === directory.path
+                    );
+
+                    if (!exists) {
+                        return;
+                    }
+
+                    const link = document.createElement('a');
+                    link.href = `#${encodeURIComponent(directory.path)}`;
+                    link.className = 'directory-link';
+                    link.textContent = `${directory.path}/`;
+
+                    link.addEventListener('click', event => {
+                        event.preventDefault();
+                        loadPath(directory.path, false, true);
+                    });
+
+                    container.appendChild(link);
+                    container.appendChild(document.createTextNode('\n'));
                 });
 
+                if (updateUrl) {
+                    setHash('');
+                }
+
             } catch (error) {
-
-                const message = document.createElement('div');
-
-                message.className = 'status';
-                message.innerText = error.message;
-
-                navigation.appendChild(message);
-
+                showError(contentViewer, error.message);
+                container.innerHTML = '';
             }
         }
-    }
 
 
-    // ==========================================
-    // 5. INITIALIZE APPLICATION
-    // ==========================================
+        // ==========================================
+        // DIRECTORY: FETCH ONLY WHEN THE USER OPENS IT
+        // ==========================================
 
-    async function init() {
+        async function renderDirectory(path, updateUrl = false) {
+            title.innerText = `Index of /${path}`;
 
-        await loadNavigation();
+            showDirectoryView();
+            container.innerHTML =
+                '<span class="status">Loading directory...</span>';
 
-        const requestedPath = location.hash
-            ? decodeURIComponent(location.hash.slice(1))
-            : ROADMAP;
+            try {
+                // This request is made only after the directory is clicked.
+                const response = await fetch(`${API_URL}/${path}`);
 
-        await loadDocument(requestedPath);
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
 
-    }
+                const items = await response.json();
 
+                container.innerHTML = '';
 
-    // ==========================================
-    // 6. BROWSER HISTORY
-    // ==========================================
+                // Parent directory link
+                const upLink = document.createElement('a');
+                upLink.href = '#';
+                upLink.textContent = '../';
 
-    window.addEventListener('hashchange', () => {
+                upLink.addEventListener('click', event => {
+                    event.preventDefault();
 
-        const path = decodeURIComponent(
-            location.hash.slice(1)
-        );
+                    const parts = path.split('/');
+                    parts.pop();
 
-        if (path) {
-            loadDocument(path);
+                    const parentPath = parts.join('/');
+
+                    loadPath(parentPath, false, true);
+                });
+
+                container.appendChild(upLink);
+                container.appendChild(document.createTextNode('\n'));
+
+                // Direct children only; subdirectories are not scanned.
+                const visibleItems = items
+                    .filter(item => !item.name.startsWith('.'))
+                    .sort((a, b) => {
+                        if (a.type === 'dir' && b.type !== 'dir') return -1;
+                        if (a.type !== 'dir' && b.type === 'dir') return 1;
+                        return a.name.localeCompare(b.name);
+                    });
+
+                if (visibleItems.length === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'status';
+                    empty.textContent = 'This directory is empty.';
+                    container.appendChild(empty);
+                }
+
+                visibleItems.forEach(item => {
+                    const link = document.createElement('a');
+
+                    link.href = `#${encodeURIComponent(item.path)}`;
+                    link.textContent =
+                        item.name + (item.type === 'dir' ? '/' : '');
+
+                    link.addEventListener('click', event => {
+                        event.preventDefault();
+
+                        loadPath(
+                            item.path,
+                            item.type === 'file',
+                            true
+                        );
+                    });
+
+                    container.appendChild(link);
+                    container.appendChild(document.createTextNode('\n'));
+                });
+
+                if (updateUrl) {
+                    setHash(path);
+                }
+
+            } catch (error) {
+                showError(container, error.message);
+            }
         }
 
-    });
+
+        // ==========================================
+        // FILE: FETCH ONLY WHEN THE USER OPENS IT
+        // ==========================================
+
+        async function renderFile(path, updateUrl = false) {
+            title.innerText = `Viewing: /${path}`;
+
+            showContentView();
+            contentViewer.innerHTML =
+                '<p class="status">Loading file...</p>';
+
+            try {
+                const response = await fetch(`${RAW_URL}/${path}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const text = await response.text();
+
+                const parts = path.split('/');
+                parts.pop();
+
+                const parentPath = parts.join('/');
+
+                contentViewer.innerHTML = '';
+
+                // Back link
+                const backLink = document.createElement('a');
+                backLink.href = '#';
+                backLink.className = 'back-link';
+                backLink.textContent = '../';
+
+                backLink.addEventListener('click', event => {
+                    event.preventDefault();
+                    loadPath(parentPath, false, true);
+                });
+
+                contentViewer.appendChild(backLink);
+
+                if (path.toLowerCase().endsWith('.md')) {
+                    const article = document.createElement('div');
+                    article.innerHTML = marked.parse(text);
+
+                    contentViewer.appendChild(article);
+
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        try {
+                            await window.MathJax.typesetPromise([article]);
+                        } catch (mathError) {
+                            console.warn('MathJax rendering failed:', mathError);
+                        }
+                    }
+
+                } else {
+                    const pre = document.createElement('pre');
+                    const code = document.createElement('code');
+
+                    code.textContent = text;
+
+                    pre.appendChild(code);
+                    contentViewer.appendChild(pre);
+                }
+
+                if (updateUrl) {
+                    setHash(path);
+                }
+
+            } catch (error) {
+                showError(contentViewer, error.message);
+            }
+        }
 
 
-    // Start application
+        // ==========================================
+        // ROUTER
+        // ==========================================
 
-    window.onload = init;
+        async function loadPath(path = '', isFile = false, updateUrl = false) {
+            if (!path) {
+                await renderHome(updateUrl);
+                return;
+            }
+
+            if (isFile) {
+                await renderFile(path, updateUrl);
+                return;
+            }
+
+            await renderDirectory(path, updateUrl);
+        }
+
+
+        // ==========================================
+        // BROWSER BACK / FORWARD
+        // ==========================================
+
+        window.addEventListener('popstate', () => {
+            const path = getPathFromHash();
+
+            if (!path) {
+                loadPath('', false, false);
+                return;
+            }
+
+            const isFile = /\.[^/]+$/.test(path);
+            loadPath(path, isFile, false);
+        });
+
+
+        // ==========================================
+        // INITIALIZE
+        // ==========================================
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const initialPath = getPathFromHash();
+
+            if (!initialPath) {
+                loadPath('', false, false);
+            } else {
+                const isFile = /\.[^/]+$/.test(initialPath);
+                loadPath(initialPath, isFile, false);
+            }
+        });
 
     </script>
 
-
 </body>
-
 </html>
