@@ -1,4 +1,4 @@
-Để tính nhanh được số lượng chữ số $0$ ở cuối cùng của $N!$ ta chỉ cần đếm số lượng lũy thừa của $5$ trong $N$ tương ứng. Tham khảo bài Trailing Zeros - vnmcoi0007.
+Để tính nhanh được số lượng chữ số $0$ ở cuối cùng của $N!$ ta chỉ cần đếm số lượng lũy thừa của $5$ trong $N$ tương ứng. Tham khảo bài [Trailing Zeros](../editorials/vnmcoi0007.md).
 
 ```cpp
 #include <bits/stdc++.h>

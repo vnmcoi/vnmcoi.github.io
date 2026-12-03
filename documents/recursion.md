@@ -446,7 +446,7 @@ $$
 \boxed{O(2^n)}
 $$
 
-Lời giải chi tiết: [Tại đây](./editorials/vnmcoi0012.md).
+Lời giải chi tiết: [Tại đây](../editorials/vnmcoi0012.md).
 
 ---
 
@@ -747,7 +747,7 @@ Vì vậy, chúng ta không thể chỉ dựa vào cảm giác để quyết đ�
 
 Đề bài: [CSES - Grid Path Description](https://cses.fi/problemset/task/1625)
 
-Lời giải: [Tại đây](./editorials/vnmcoi0018.md).
+Lời giải: [Tại đây](../editorials/vnmcoi0018.md).
 
 Bài toán này là một ví dụ điển hình cho việc sử dụng đệ quy kết hợp với nhánh cận.
 

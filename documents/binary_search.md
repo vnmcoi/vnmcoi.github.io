@@ -1090,7 +1090,7 @@ Khi đó, chúng ta tìm giá trị `true` cuối cùng.
 
 Đề bài: [CSES - Array Division](https://cses.fi/problemset/task/1085)
 
-Lời giải mẫu: [Tại đây](./editorials/vnmcoi0047.md).
+Lời giải mẫu: [Tại đây](../editorials/vnmcoi0047.md).
 
 ---
 
