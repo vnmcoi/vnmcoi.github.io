@@ -1,4 +1,4 @@
-# Tích phân
+# Giải tích
 
 ## 1. Bối cảnh lịch sử
 

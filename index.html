@@ -252,9 +252,14 @@
                     const resolvedUrl = new URL(href, rawBase);
 
                     if (resolvedUrl.origin === siteOrigin) {
-                        // Dạng 2: https://vnmcoi.github.io/editorials/abc.md
-                        // Pathname bắt đầu bằng '/', bỏ ký tự đó đi là ra path trong repo.
-                        targetPath = decodeURIComponent(resolvedUrl.pathname.slice(1));
+                        // Dạng 2: https://vnmcoi.github.io/documents/abc.md
+                        // Site host ở root domain nên pathname = /documents/abc.md
+                        // Bỏ '/' đầu là ra path trong repo.
+                        const sitePath = decodeURIComponent(resolvedUrl.pathname.slice(1));
+                        // Phòng trường hợp ai đó gõ nhầm vnmcoi.github.io/vnmcoi.github.io/...
+                        targetPath = sitePath.startsWith(`${USERNAME}.github.io/`)
+                            ? sitePath.slice(`${USERNAME}.github.io/`.length)
+                            : sitePath;
 
                     } else if (
                         resolvedUrl.origin === 'https://raw.githubusercontent.com' &&
