@@ -210,7 +210,7 @@ Một hình chữ nhật có hai cặp cạnh đối diện song song và bằng
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/geometry_1.png" alt="Hình chữ nhật ABCD (nguồn: Wikipedia)" width="400"/>
+  <img src="../static/geometry_1.png" alt="Hình chữ nhật ABCD (nguồn: Wikipedia)" width="400"/>
 </p>
 
 Giả sử hình chữ nhật $ABCD$ có:
@@ -639,7 +639,7 @@ Khoảng cách từ tâm đến một điểm bất kỳ trên đường tròn �
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/geometry_2.png" alt="Đường tròn tâm O bán kính R (nguồn: Wikipedia)" width="400"/>
+  <img src="../static/geometry_2.png" alt="Đường tròn tâm O bán kính R (nguồn: Wikipedia)" width="400"/>
 </p>
 
 Giả sử đường tròn có tâm $O$ và bán kính $R$.

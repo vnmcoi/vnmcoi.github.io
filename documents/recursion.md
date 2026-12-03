@@ -390,7 +390,7 @@ Các đĩa được sắp xếp theo quy tắc đĩa nhỏ nằm trên đĩa l�
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/recursion_1.png" alt="Minh họa bài toán Tháp Hà Nội - Nguồn: Khan Academy" width="400" />
+  <img src="../static/recursion_1.png" alt="Minh họa bài toán Tháp Hà Nội - Nguồn: Khan Academy" width="400" />
 </p>
 
 Nhiệm vụ của chúng ta là di chuyển toàn bộ $n$ đĩa từ cột $a$ sang cột $c$, sử dụng cột $b$ làm cột trung gian.
@@ -499,7 +499,7 @@ Mỗi lời gọi lại tiếp tục tạo ra những lời gọi nhỏ hơn:
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/recursion_2.png" alt="Cây đệ quy của dãy Fibonacci - Nguồn: Will Rosenbaum" width="400" />
+  <img src="../static/recursion_2.png" alt="Cây đệ quy của dãy Fibonacci - Nguồn: Will Rosenbaum" width="400" />
 </p>
 
 Nhìn vào cây này, chúng ta có thể nhận thấy một vấn đề rất quan trọng.

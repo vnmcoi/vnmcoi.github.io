@@ -25,12 +25,9 @@
         body {
             font-family: 'JetBrains Mono', monospace;
             font-variant-ligatures: none;
-            /* Tắt ligature cho giao diện Index */
             background-color: #fff;
             color: #000;
             padding: 20px;
-
-            /* Thay đổi độ rộng tại đây: Dùng 80% thay vì 900px */
             max-width: 80%;
             margin: 0 auto;
         }
@@ -105,27 +102,17 @@
             border-radius: 3px;
         }
 
-        /* Nhắm thẳng vào tất cả iframe nằm trong phần nội dung bài viết */
         #content-viewer iframe {
             display: block !important;
-            /* Ép nó thành dạng khối (không nằm cùng hàng với chữ) */
             margin: 30px auto !important;
-            /* Canh giữa tuyệt đối (auto), cách trên/dưới 30px */
-
-            /* Ghi đè thông số 560x315 mặc định của YouTube để nó Responsive */
             width: 100% !important;
-            /* Chiếm toàn bộ chiều rộng khả dụng... */
             max-width: 800px !important;
-            /* ...nhưng tối đa chỉ to đến 800px cho khỏi bị thô */
             height: auto !important;
             aspect-ratio: 16 / 9;
-            /* Tự động giữ đúng tỷ lệ khung hình video */
         }
 
-        /* Thêm đoạn này vào CÙNG trong thẻ <style> (có thể để dưới cùng) */
         @media (max-width: 768px) {
             body {
-                /* Trên điện thoại, cho nội dung tràn ra 95% sát viền để dễ đọc */
                 max-width: 95%;
                 padding: 15px 10px;
             }
@@ -149,6 +136,14 @@
         const REPO = 'vnmcoi.github.io';
         const BRANCH = 'main';
 
+        // Các entry được ghim cố định ở trang root, theo đúng thứ tự này.
+        // roadmap.md đứng đầu để người dùng đọc hướng dẫn trước.
+        const ROOT_PINNED = [
+            { name: 'roadmap.md', path: 'roadmap.md', type: 'file' },
+            { name: 'editorials', path: 'editorials', type: 'dir' },
+            { name: 'documents', path: 'documents', type: 'dir' },
+        ];
+
         const container = document.getElementById('list-container');
         const contentViewer = document.getElementById('content-viewer');
         const title = document.getElementById('dir-title');
@@ -168,31 +163,54 @@
             container.innerHTML = 'Loading...';
 
             try {
+                // Nếu đang ở root, dùng danh sách ghim thay vì gọi API.
+                // Điều này tránh lãng phí quota và đảm bảo thứ tự cố định.
+                if (path === '') {
+                    container.innerHTML = '';
+                    ROOT_PINNED.forEach(item => {
+                        const link = document.createElement('a');
+                        link.href = '#';
+                        link.innerText = item.name + (item.type === 'dir' ? '/' : '');
+                        link.onclick = (e) => {
+                            e.preventDefault();
+                            loadPath(item.path, item.type === 'file');
+                        };
+                        container.appendChild(link);
+                        container.appendChild(document.createTextNode('\n'));
+                    });
+                    return;
+                }
+
+                // Với các thư mục con, vẫn dùng GitHub Contents API để liệt kê file.
+                // Không có cách nào thay thế API này bằng Raw GitHub vì Raw
+                // chỉ trả về nội dung file, không trả về danh sách thư mục.
                 const response = await fetch(`https://api.github.com/repos/${USERNAME}/${REPO}/contents/${path}`);
                 if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
                 const items = await response.json();
 
                 container.innerHTML = '';
 
-                if (path !== '') {
-                    const upLink = document.createElement('a');
-                    upLink.href = '#';
-                    upLink.innerText = '../';
-                    upLink.onclick = (e) => {
-                        e.preventDefault();
-                        const parts = path.split('/');
-                        parts.pop();
-                        loadPath(parts.join('/'), false);
-                    };
-                    container.appendChild(upLink);
-                    container.appendChild(document.createTextNode('\n'));
-                }
+                // Nút quay về thư mục cha
+                const upLink = document.createElement('a');
+                upLink.href = '#';
+                upLink.innerText = '../';
+                upLink.onclick = (e) => {
+                    e.preventDefault();
+                    const parts = path.split('/');
+                    parts.pop();
+                    loadPath(parts.join('/'), false);
+                };
+                container.appendChild(upLink);
+                container.appendChild(document.createTextNode('\n'));
 
-                let filteredItems = path === ''
-                    ? items.filter(i => i.type === 'dir' && (i.name === 'editorials' || i.name === 'documents'))
-                    : items.filter(i => !i.name.startsWith('.'));
+                // Lọc bỏ file/thư mục ẩn (bắt đầu bằng dấu chấm)
+                const filteredItems = items.filter(i => !i.name.startsWith('.'));
 
-                filteredItems.sort((a, b) => (b.type === 'dir') - (a.type === 'dir'));
+                // Thư mục lên trước, trong mỗi nhóm sort theo alphabet
+                filteredItems.sort((a, b) => {
+                    if (a.type !== b.type) return b.type === 'dir' ? 1 : -1;
+                    return a.name.localeCompare(b.name);
+                });
 
                 filteredItems.forEach(item => {
                     const link = document.createElement('a');
@@ -211,38 +229,25 @@
         }
 
         // Chuyển các liên kết Markdown nội bộ thành thao tác mở file trong trình đọc.
-        // Đường dẫn được phân giải dựa trên thư mục chứa file Markdown hiện tại.
         function bindInternalMarkdownLinks(article, currentPath) {
             const rawBase = `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/${currentPath}`;
             const repositoryPrefix = `/${USERNAME}/${REPO}/${BRANCH}/`;
 
             article.querySelectorAll('a[href]').forEach(link => {
                 const href = link.getAttribute('href');
-
-                // Giữ nguyên URL bên ngoài, anchor, email và telephone.
-                if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) {
-                    return;
-                }
+                if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return;
 
                 try {
                     const resolvedUrl = new URL(href, rawBase);
-
-                    // Chỉ xử lý liên kết trỏ đến chính repository này trên Raw GitHub.
                     if (
                         resolvedUrl.origin !== 'https://raw.githubusercontent.com' ||
                         !resolvedUrl.pathname.startsWith(repositoryPrefix)
-                    ) {
-                        return;
-                    }
+                    ) return;
 
                     const targetPath = decodeURIComponent(
                         resolvedUrl.pathname.slice(repositoryPrefix.length)
                     );
-
-                    // Chỉ điều hướng nội bộ đối với Markdown; tài nguyên khác giữ cách mở mặc định.
-                    if (!targetPath.toLowerCase().endsWith('.md')) {
-                        return;
-                    }
+                    if (!targetPath.toLowerCase().endsWith('.md')) return;
 
                     link.href = '#';
                     link.onclick = (event) => {
@@ -258,11 +263,14 @@
         async function renderFile(path) {
             container.style.display = 'none';
             contentViewer.style.display = 'block';
-            contentViewer.innerHTML = 'Loading content and MathJax...';
+            contentViewer.innerHTML = 'Loading...';
 
             try {
-                // Nội dung file luôn được tải trực tiếp từ Raw GitHub, không gọi GitHub Contents API.
-                const response = await fetch(`https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/${path}`);
+                // Luôn tải nội dung file từ Raw GitHub, không dùng GitHub Contents API.
+                // Raw GitHub không bị giới hạn rate limit như API.
+                const response = await fetch(
+                    `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/${path}`
+                );
                 if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
                 const text = await response.text();
 
@@ -276,13 +284,22 @@
                 if (path.endsWith('.md')) {
                     htmlContent = marked.parse(text);
                 } else {
-                    const safeText = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    const safeText = text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
                     htmlContent = `<pre><code>${safeText}</code></pre>`;
                 }
 
                 contentViewer.innerHTML = backBtnHtml + htmlContent;
 
-                // Liên kết .md tương đối sẽ mở file đích qua Raw GitHub trong cùng trình đọc.
+                // Lazy load: thêm loading="lazy" cho tất cả <img> được render từ Markdown.
+                // Trình duyệt sẽ chỉ tải ảnh khi người dùng cuộn đến gần vị trí đó,
+                // tránh tải toàn bộ ảnh của bài ngay lúc mở.
+                contentViewer.querySelectorAll('img').forEach(img => {
+                    img.setAttribute('loading', 'lazy');
+                });
+
                 if (path.endsWith('.md')) {
                     bindInternalMarkdownLinks(contentViewer, path);
                 }

@@ -79,7 +79,7 @@ $$
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/calculus_1.png" alt="Đồ thị hàm số y = x" width="400"/>
+  <img src="../static/calculus_1.png" alt="Đồ thị hàm số y = x" width="400"/>
 </p>
 
 Ta có thể nhận thấy rằng mỗi khi $x$ tăng thêm một lượng bao nhiêu thì $y$ cũng tăng đúng lượng đó.
@@ -141,7 +141,7 @@ $$
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/calculus_2.png" alt="Đồ thị hàm số y = 3" width="400"/>
+  <img src="../static/calculus_2.png" alt="Đồ thị hàm số y = 3" width="400"/>
 </p>
 
 Có thể thấy đồ thị là một đường thẳng song song với trục hoành.
@@ -177,7 +177,7 @@ $$
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/calculus_3.png" alt="Đồ thị hàm số y = x^2" width="400"/>
+  <img src="../static/calculus_3.png" alt="Đồ thị hàm số y = x^2" width="400"/>
 </p>
 
 Khác với hàm số $y=x$, khi $x$ tăng thêm một lượng nhất định, giá trị $y$ không còn tăng theo cùng một lượng.
@@ -463,7 +463,7 @@ và muốn tính diện tích phần hình phẳng giới hạn bởi:
 Hình minh họa:
 
 <p align="center">
-  <img src="./static/calculus_4.png" alt="Đồ thị hàm số y = f(x) và diện tích phần hình phẳng giới hạn bởi đồ thị, trục hoành, x = a và x = b" width="400"/>
+  <img src="../static/calculus_4.png" alt="Đồ thị hàm số y = f(x) và diện tích phần hình phẳng giới hạn bởi đồ thị, trục hoành, x = a và x = b" width="400"/>
 </p>
 
 Nếu đồ thị là một đường thẳng song song với trục hoành, diện tích có thể dễ dàng tính bằng công thức hình chữ nhật.
